@@ -4,12 +4,13 @@
 @layer base {
   :root {
     --font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Plus Jakarta Sans", system-ui, sans-serif;
-    --font-sloop: "Sloop Script", "Sloop", "Pinyon Script", cursive;
+    --font-script: "Mr Dafoe", "Playball", "Pinyon Script", cursive;
 
-    --tilda-paper: #F6F5F3;
+    --tilda-paper: #F3EDE2;
     --tilda-pink: #F4CEDB;
     --tilda-silver: #E3E2E0;
     --tilda-ink: #111113;
+    --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   html {
@@ -26,8 +27,31 @@
   }
 }
 
-.font-sloop {
-  font-family: var(--font-sloop);
+/* Script display font (closest free match to Onehart: slanted, connected, heavy ink) */
+.font-script {
+  font-family: var(--font-script);
+  font-weight: 400;
+  letter-spacing: 0.005em;
+  font-synthesis: none;
+}
+
+/* Cheap ink spread — safe to combine with framer-motion's inline blur filter */
+.ink-bleed {
+  -webkit-text-stroke: 0.55px currentColor;
+  text-shadow: 0 0 1.2px currentColor;
+}
+
+/* Rough ink-blot edges via SVG filter (<InkDefs /> in App). Use on static hero words only. */
+.ink-rough {
+  filter: url(#ink-rough);
+}
+
+/* Small tracked uppercase labels (Onehart "Sans" companion feel) */
+.eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
 }
 
 .font-apple {
@@ -36,13 +60,13 @@
 
 /* Bullet journal dotted paper canvas */
 .dot-journal-light {
-  background-color: #F6F5F3;
-  background-image: radial-gradient(rgba(17, 17, 19, 0.14) 1px, transparent 1px);
+  background-color: #F3EDE2;
+  background-image: radial-gradient(rgba(70, 45, 25, 0.17) 1px, transparent 1px);
   background-size: 16px 16px;
 }
 
 .dot-journal-dark {
-  background-color: #0B0B0D;
+  background-color: #0D0B0A;
   background-image: radial-gradient(rgba(244, 206, 219, 0.14) 1px, transparent 1px);
   background-size: 16px 16px;
 }
@@ -134,4 +158,87 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+
+/* ───────── Vintage layer ───────── */
+
+/* Film grain overlay (see FilmGrain.tsx) */
+.film-grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 90;
+  pointer-events: none;
+  width: 200%;
+  height: 200%;
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: multiply;
+  animation: grain-shift 0.9s steps(6) infinite;
+}
+.dark .film-grain {
+  opacity: 0.22;
+  mix-blend-mode: screen;
+  filter: invert(1);
+}
+@keyframes grain-shift {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(-3%, 2%); }
+  40%  { transform: translate(2%, -3%); }
+  60%  { transform: translate(-2%, -1%); }
+  80%  { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Soft vignette on the whole screen */
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 89;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(60, 35, 15, 0.16) 100%);
+}
+.dark .vignette {
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.4) 100%);
+}
+
+/* Warm faded-film look for user/reference photos */
+.vintage-photo {
+  filter: sepia(0.2) saturate(0.92) contrast(1.05) brightness(1.02);
+}
+
+/* Photo-booth strip paper */
+.booth-paper {
+  background: linear-gradient(180deg, #FBF8F1 0%, #F1ECDF 100%);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32), inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+/* Brushed steel doors / plaques */
+.steel-panel {
+  background-color: #CFCEC9;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.10) 0 1px, rgba(0,0,0,0.035) 1px 3px),
+    linear-gradient(180deg, #E4E3DF 0%, #BDBCB7 48%, #D6D5D0 100%);
+}
+.dark .steel-panel {
+  background-color: #2A2A2E;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 1px, rgba(0,0,0,0.14) 1px 3px),
+    linear-gradient(180deg, #3A3A40 0%, #1F1F23 50%, #2E2E33 100%);
+}
+
+/* Glossy "ding" light for the elevator */
+@keyframes ding-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+/* Marquee for tiny tracked labels */
+@keyframes marquee-x {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-grain { animation: none; }
 }

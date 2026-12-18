@@ -29,8 +29,8 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ size = 'sm', animated = tr
       className="inline-flex items-baseline select-none will-change-[transform,opacity,filter]"
     >
       <span
-        className={`font-extrabold tracking-tight text-[#111113] dark:text-[#FAF8F5] leading-none ${
-          isLg ? 'text-4xl sm:text-5xl' : 'text-xl sm:text-2xl'
+        className={`font-script ink-bleed text-[#111113] dark:text-[#FAF8F5] leading-[1.1] ${
+          isLg ? 'text-6xl sm:text-7xl' : 'text-3xl sm:text-4xl'
         }`}
       >
         wardroby<span className="text-[#D9789B] dark:text-[#F4CEDB]">.</span>

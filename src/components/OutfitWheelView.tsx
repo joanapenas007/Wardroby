@@ -194,7 +194,7 @@ export const OutfitWheelView: React.FC<OutfitWheelViewProps> = ({
               duration={0.68}
               blur={8}
               as="span"
-              className="font-sloop text-2xl sm:text-4xl text-zinc-600 dark:text-[#F4CEDB] leading-none"
+              className="font-script ink-bleed text-4xl sm:text-6xl text-zinc-600 dark:text-[#F4CEDB] leading-none"
             >
               looks
             </BlurText>
@@ -280,7 +280,7 @@ export const OutfitWheelView: React.FC<OutfitWheelViewProps> = ({
                     className="rounded-b-2xl bg-[#FAF8F5] dark:bg-[#17171B] border border-t-0 border-black/12 dark:border-white/12 shadow-[0_14px_30px_rgba(0,0,0,0.16)] p-3.5 sm:p-4 will-change-[transform,opacity,filter]"
                   >
                     <div className="flex items-center justify-between gap-2 pb-2 mb-3 border-b border-black/8 dark:border-white/10">
-                      <span className="font-sloop text-2xl text-zinc-700 dark:text-[#F4CEDB] leading-none">
+                      <span className="font-script ink-bleed text-4xl text-zinc-700 dark:text-[#F4CEDB] leading-none">
                         look strip
                       </span>
                       <div className="flex items-center gap-1 rounded-lg bg-black/5 dark:bg-white/10 p-0.5 text-[10px] font-semibold">

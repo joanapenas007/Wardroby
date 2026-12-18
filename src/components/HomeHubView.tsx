@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { BlurText, LUXURY_EASE, LUXURY_SPRING } from './BlurReveal';
 import { BrandLogo } from './BrandLogo';
+import { IdBadge } from './IdBadge';
 import {
   PALETTE_SWATCHES,
   type AppTab,
@@ -108,6 +109,11 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
 
   const todaySwatch = todayOutfit ? PALETTE_SWATCHES[todayOutfit.tone] : null;
 
+  const latestOutfitPhoto = Object.values(outfits)
+    .filter((o) => o.imageDataUrl)
+    .sort((a, b) => b.dateKey.localeCompare(a.dateKey))[0]?.imageDataUrl;
+  const badgePhoto = latestOutfitPhoto ?? inspirations[0]?.imageDataUrl;
+
   return (
     <div className="w-full max-w-5xl mx-auto px-3 sm:px-6 pt-4 pb-32">
       {/* Tilda Editorial Hero Header */}
@@ -189,7 +195,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
             <div>
               <div className="flex items-baseline gap-2">
                 <span className="text-xs font-semibold tabular-nums opacity-55">01.</span>
-                <BlurText delay={0.14} duration={0.68} blur={8} as="span" className="font-sloop text-3xl leading-none opacity-85">
+                <BlurText delay={0.14} duration={0.68} blur={8} as="span" className="font-script ink-bleed text-5xl leading-none opacity-85">
                   diário visual
                 </BlurText>
               </div>
@@ -278,7 +284,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
             <div>
               <div className="flex items-baseline gap-2">
                 <span className="text-xs font-semibold tabular-nums opacity-55">02.</span>
-                <BlurText delay={0.22} duration={0.68} blur={8} as="span" className="font-sloop text-3xl leading-none opacity-85">
+                <BlurText delay={0.22} duration={0.68} blur={8} as="span" className="font-script ink-bleed text-5xl leading-none opacity-85">
                   recorte limpo
                 </BlurText>
               </div>
@@ -347,7 +353,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
                 <span className="text-xs font-semibold tabular-nums text-[#F4CEDB]/70">
                   03.
                 </span>
-                <BlurText delay={0.3} duration={0.68} blur={8} as="span" className="font-sloop text-3xl text-[#F4CEDB] leading-none">
+                <BlurText delay={0.3} duration={0.68} blur={8} as="span" className="font-script ink-bleed text-5xl text-[#F4CEDB] leading-none">
                   misturar & criar
                 </BlurText>
               </div>
@@ -392,7 +398,7 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
             <div>
               <div className="flex items-baseline gap-2">
                 <span className="text-xs font-semibold tabular-nums opacity-60">04.</span>
-                <BlurText delay={0.38} duration={0.68} blur={8} as="span" className="font-sloop text-3xl leading-none opacity-85">
+                <BlurText delay={0.38} duration={0.68} blur={8} as="span" className="font-script ink-bleed text-5xl leading-none opacity-85">
                   pinterest feed
                 </BlurText>
               </div>
@@ -442,6 +448,14 @@ export const HomeHubView: React.FC<HomeHubViewProps> = ({
           </div>
         </motion.button>
       </motion.div>
+
+      {/* Easter egg: ID badge hanging at the bottom of the hub */}
+      <IdBadge
+        outfits={totalOutfits}
+        garments={garments.length}
+        inspirations={inspirations.length}
+        photoUrl={badgePhoto}
+      />
     </div>
   );
 };

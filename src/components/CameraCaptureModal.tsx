@@ -182,7 +182,7 @@ export const CameraCaptureModal: React.FC<CameraCaptureModalProps> = ({
             {/* Header */}
             <div className="px-5 pt-4 pb-3 flex items-center justify-between gap-3 border-b border-white/10">
               <div>
-                <span className="font-sloop text-2xl text-[#F4CEDB] block leading-none">
+                <span className="font-script ink-bleed text-4xl text-[#F4CEDB] block leading-none">
                   {title}
                 </span>
                 <p className="text-xs text-zinc-400 mt-0.5">{subtitle}</p>

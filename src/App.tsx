@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
   Bookmark,
@@ -12,6 +12,8 @@ import {
 import { BrandLogo } from './components/BrandLogo';
 import { LUXURY_EASE, LUXURY_SPRING } from './components/BlurReveal';
 import { CalendarView } from './components/CalendarView';
+import { ElevatorDoors, type DoorsPhase } from './components/ElevatorDoors';
+import { FilmGrain, InkDefs } from './components/GlobalFx';
 import { HomeHubView } from './components/HomeHubView';
 import { InspirationsView } from './components/InspirationsView';
 import { IntroSplash } from './components/IntroSplash';
@@ -58,6 +60,8 @@ function getTodayKey(): string {
 
 export default function App() {
   const [showIntro, setShowIntro] = useState(true);
+  const [doors, setDoors] = useState<DoorsPhase>('hidden');
+  const pendingTab = useRef<AppTab | undefined>(undefined);
   const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [theme, setTheme] = useState<ThemeMode>(() => loadTheme());
   const [isLoaded, setIsLoaded] = useState(false);
@@ -77,7 +81,7 @@ export default function App() {
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#0B0B0D' : '#F6F5F3');
+      metaTheme.setAttribute('content', theme === 'dark' ? '#0D0B0A' : '#F3EDE2');
     }
     saveTheme(theme);
   }, [theme]);
@@ -194,15 +198,27 @@ export default function App() {
             <IntroSplash
               theme={theme}
               onEnter={(tab) => {
-                setShowIntro(false);
-                if (tab) setActiveTab(tab);
+                // lift doors close over the intro, the screen swaps behind them, then they open on the app
+                pendingTab.current = tab;
+                setDoors('closing');
               }}
             />
           )}
         </AnimatePresence>
 
+        <ElevatorDoors
+          phase={doors}
+          onClosed={() => {
+            setShowIntro(false);
+            if (pendingTab.current) setActiveTab(pendingTab.current);
+            pendingTab.current = undefined;
+            window.setTimeout(() => setDoors('opening'), 520);
+          }}
+          onOpened={() => setDoors('hidden')}
+        />
+
         {/* Top Bar: Clean 3-zone header with safe-area padding */}
-        <header className="sticky top-0 z-30 pt-safe backdrop-blur-xl bg-[#F6F5F3]/85 dark:bg-[#0B0B0D]/85 border-b border-black/[0.08] dark:border-white/[0.08]">
+        <header className="sticky top-0 z-30 pt-safe backdrop-blur-xl bg-[#F3EDE2]/85 dark:bg-[#0D0B0A]/85 border-b border-black/[0.08] dark:border-white/[0.08]">
           <div className="max-w-5xl mx-auto h-13 sm:h-14 px-3.5 sm:px-6 flex items-center justify-between gap-4 sm:gap-8">
             {/* Zone 1: Brand Wordmark */}
             <button
@@ -350,10 +366,21 @@ export default function App() {
               const Icon = item.icon;
               const active = activeTab === item.id;
               return (
-                <button
+                <motion.button
                   key={item.id}
                   type="button"
-                  onClick={() => setActiveTab(item.id)}
+                  whileTap={{ scale: 0.86 }}
+                  transition={LUXURY_SPRING}
+                  onClick={() => {
+                    if (item.id !== activeTab) {
+                      try {
+                        navigator.vibrate?.(8);
+                      } catch {
+                        /* ignore */
+                      }
+                    }
+                    setActiveTab(item.id);
+                  }}
                   className="relative min-h-[50px] rounded-[22px] flex flex-col items-center justify-center gap-0.5 px-1 cursor-pointer"
                 >
                   {active && (
@@ -364,8 +391,13 @@ export default function App() {
                     />
                   )}
                   <motion.span
-                    animate={active ? { scale: 1.06, y: -0.5 } : { scale: 1, y: 0 }}
-                    transition={LUXURY_SPRING}
+                    key={active ? `${item.id}-on` : `${item.id}-off`}
+                    animate={
+                      active
+                        ? { scale: [0.8, 1.22, 1.06], rotate: [0, -14, 10, 0], y: -0.5 }
+                        : { scale: 1, y: 0, rotate: 0 }
+                    }
+                    transition={active ? { duration: 0.55, ease: LUXURY_EASE } : LUXURY_SPRING}
                     className="relative z-10"
                   >
                     <Icon
@@ -385,13 +417,15 @@ export default function App() {
                   >
                     {item.label}
                   </span>
-                </button>
+                </motion.button>
               );
             })}
           </div>
         </nav>
 
         <OfflineIndicator />
+        <InkDefs />
+        <FilmGrain />
       </div>
     </MotionConfig>
   );

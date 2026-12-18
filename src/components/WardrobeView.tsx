@@ -280,7 +280,7 @@ export const WardrobeView: React.FC<WardrobeViewProps> = ({
               duration={0.68}
               blur={8}
               as="span"
-              className="font-sloop text-2xl sm:text-4xl text-zinc-600 dark:text-[#F4CEDB] leading-none"
+              className="font-script ink-bleed text-4xl sm:text-6xl text-zinc-600 dark:text-[#F4CEDB] leading-none"
             >
               arquivo
             </BlurText>
@@ -583,7 +583,7 @@ export const WardrobeView: React.FC<WardrobeViewProps> = ({
                     duration={0.55}
                     blur={8}
                     as="span"
-                    className="font-sloop text-2xl text-zinc-600 dark:text-[#F4CEDB] block leading-none"
+                    className="font-script ink-bleed text-4xl text-zinc-600 dark:text-[#F4CEDB] block leading-none"
                   >
                     Nova peça
                   </BlurText>

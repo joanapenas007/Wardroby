@@ -220,7 +220,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
               duration={0.65}
               blur={8}
               as="span"
-              className="font-sloop text-3xl sm:text-4xl text-zinc-600 dark:text-[#F4CEDB] leading-none select-none"
+              className="font-script ink-bleed text-5xl sm:text-6xl text-zinc-600 dark:text-[#F4CEDB] leading-none select-none"
             >
               {viewYear}
             </BlurText>
@@ -423,7 +423,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                     duration={0.55}
                     blur={8}
                     as="span"
-                    className="font-sloop text-2xl text-zinc-600 dark:text-[#F4CEDB] block leading-none"
+                    className="font-script ink-bleed text-4xl text-zinc-600 dark:text-[#F4CEDB] block leading-none"
                   >
                     Look do dia
                   </BlurText>

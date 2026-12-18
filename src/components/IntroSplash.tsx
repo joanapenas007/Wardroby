@@ -1,8 +1,16 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowUpRight, Folder, Search } from 'lucide-react';
-import { BlurText, LUXURY_EASE, LUXURY_SPRING } from './BlurReveal';
-import { BrandLogo } from './BrandLogo';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  AnimatePresence,
+  motion,
+  useAnimationControls,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
+import { Search } from 'lucide-react';
+import { LUXURY_EASE, LUXURY_SPRING } from './BlurReveal';
+import { IntroBooth } from './IntroBooth';
 import type { AppTab, ThemeMode } from '../types/wardrobe';
 
 interface IntroSplashProps {
@@ -10,238 +18,518 @@ interface IntroSplashProps {
   onEnter: (tab?: AppTab) => void;
 }
 
-const COLLAGE_PHOTOS = [
+/* ───────────────────────── helpers ───────────────────────── */
+
+const SEARCH_PHRASES = ['wardroby', 'outfit de hoje', 'casaco preto', 'look de sábado', 'fit cute'];
+
+function useTypewriter(phrases: string[], active: boolean): string {
+  const [text, setText] = useState('');
+  useEffect(() => {
+    if (!active) return;
+    let phraseIdx = 0;
+    let charIdx = 0;
+    let deleting = false;
+    let timer: number;
+
+    const tick = () => {
+      const phrase = phrases[phraseIdx];
+      if (!deleting) {
+        charIdx += 1;
+        setText(phrase.slice(0, charIdx));
+        if (charIdx === phrase.length) {
+          deleting = true;
+          timer = window.setTimeout(tick, 1500);
+          return;
+        }
+        timer = window.setTimeout(tick, 75 + Math.random() * 60);
+      } else {
+        charIdx -= 1;
+        setText(phrase.slice(0, charIdx));
+        if (charIdx === 0) {
+          deleting = false;
+          phraseIdx = (phraseIdx + 1) % phrases.length;
+          timer = window.setTimeout(tick, 380);
+          return;
+        }
+        timer = window.setTimeout(tick, 34);
+      }
+    };
+    timer = window.setTimeout(tick, 900);
+    return () => window.clearTimeout(timer);
+  }, [phrases, active]);
+  return text;
+}
+
+/* ───────────────────────── data ───────────────────────── */
+
+const WINDOWS = [
   {
-    id: 'p1',
+    id: 'w1',
     title: 'Photo · 01',
     src: '/assets/aistudio/_-26_e3099f86.jpg',
-    alt: 'Editorial look 01',
-    initial: { opacity: 0, y: -26, x: -20, rotate: -7, scale: 0.92, filter: 'blur(10px)' },
-    restRotate: -3.5,
-    delay: 0.14,
-    posClass: 'left-1 sm:left-10 top-2 w-[54%] sm:w-[44%] aspect-[3/4]',
+    style: { left: '1%', top: '1%' } as React.CSSProperties,
+    rotate: -4,
+    delay: 0.2,
+    fromX: -60,
+    floatS: 5.2,
   },
   {
-    id: 'p2',
+    id: 'w2',
     title: 'Photo · 02',
     src: '/assets/aistudio/_-25_bb2866a2.jpg',
-    alt: 'Editorial look 02',
-    initial: { opacity: 0, y: 34, x: -12, rotate: 5, scale: 0.92, filter: 'blur(10px)' },
-    restRotate: 2.5,
-    delay: 0.26,
-    posClass: 'left-[14%] sm:left-[24%] bottom-2 w-[54%] sm:w-[44%] aspect-[3/4]',
+    style: { left: '27%', bottom: '0%' } as React.CSSProperties,
+    rotate: 3,
+    delay: 0.38,
+    fromX: 0,
+    floatS: 6.1,
   },
   {
-    id: 'p3',
+    id: 'w3',
     title: 'Photo · 03',
     src: '/assets/aistudio/_-24_b0b9dacd.jpg',
-    alt: 'Editorial look 03',
-    initial: { opacity: 0, y: 20, x: 28, rotate: 8, scale: 0.92, filter: 'blur(10px)' },
-    restRotate: -2,
-    delay: 0.36,
-    posClass: 'right-1 sm:right-8 top-10 w-[52%] sm:w-[42%] aspect-[3/4]',
+    style: { right: '1%', top: '9%' } as React.CSSProperties,
+    rotate: -2,
+    delay: 0.56,
+    fromX: 70,
+    floatS: 5.6,
   },
 ];
 
-export const IntroSplash: React.FC<IntroSplashProps> = ({ theme, onEnter }) => {
-  const [frontId, setFrontId] = useState<string>('p2');
+const MENU_ITEMS: Array<{ label: string; tab: AppTab; bold?: boolean }> = [
+  { label: 'Abrir calendário', tab: 'calendar' },
+  { label: 'Abrir armário', tab: 'wardrobe' },
+  { label: 'Combinar looks', tab: 'wheel' },
+  { label: 'Inspirações', tab: 'inspirations' },
+  { label: 'Entrar', tab: 'home', bold: true },
+];
+
+const SHEET_LINES = [
+  'quer partilhar contigo',
+  'tens a certeza?',
+  'o teu armário vai ficar triste',
+  'ok… última hipótese',
+];
+
+/* ───────────────────────── small pieces ───────────────────────── */
+
+const FolderIcon: React.FC<{ label: string; delay: number; onClick: () => void }> = ({
+  label,
+  delay,
+  onClick,
+}) => (
+  <motion.button
+    type="button"
+    initial={{ opacity: 0, y: -16, scale: 0.8, filter: 'blur(8px)' }}
+    animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+    transition={{ ...LUXURY_SPRING, delay }}
+    whileHover={{ y: -3, scale: 1.06 }}
+    whileTap={{ scale: 0.88, rotate: -4 }}
+    onClick={onClick}
+    className="flex cursor-pointer flex-col items-center gap-1"
+  >
+    <span className="relative block h-[34px] w-[46px]">
+      <span className="absolute left-0 top-0 h-[9px] w-[20px] rounded-t-[5px] bg-[#44B4F2]" />
+      <span className="absolute inset-x-0 bottom-0 top-[5px] rounded-[6px] bg-gradient-to-b from-[#7AD0FF] to-[#3AA8EE] shadow-[0_4px_10px_rgba(30,120,200,0.35),inset_0_1px_0_rgba(255,255,255,0.55)]" />
+    </span>
+    <span className="rounded bg-white/85 px-1.5 py-[3px] text-[9px] font-semibold leading-none text-zinc-800 shadow-sm">{label}</span>
+  </motion.button>
+);
+
+const MacCursor: React.FC = () => {
+  const reduced = useReducedMotion();
+  if (reduced) return null;
+  // positions are % of the stage; the cursor wanders, "clicks" the folder, a window, the search pill
+  const left = ['92%', '84%', '84%', '48%', '48%', '30%', '30%', '92%'];
+  const top = ['72%', '14%', '14%', '60%', '60%', '5.5%', '5.5%', '72%'];
+  const scale = [1, 1, 0.8, 1, 0.8, 1, 0.8, 1];
+  return (
+    <motion.svg
+      aria-hidden="true"
+      width="22"
+      height="26"
+      viewBox="0 0 22 26"
+      initial={{ opacity: 0, left: '92%', top: '72%' }}
+      animate={{ opacity: [0, 1, 1, 1, 1, 1, 1, 1], left, top, scale }}
+      transition={{
+        delay: 3.6,
+        duration: 11,
+        ease: 'easeInOut',
+        times: [0, 0.16, 0.2, 0.42, 0.46, 0.68, 0.72, 1],
+        repeat: Infinity,
+        repeatDelay: 1.5,
+      }}
+      className="pointer-events-none absolute z-[70] drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)]"
+    >
+      <path d="M2 2 L2 20 L7 15.6 L10.4 23 L13.4 21.7 L10.2 14.4 L17 14.2 Z" fill="#fff" stroke="#111" strokeWidth="1.6" strokeLinejoin="round" />
+    </motion.svg>
+  );
+};
+
+/* ───────────────────────── desktop scene ───────────────────────── */
+
+interface DesktopSceneProps {
+  theme: ThemeMode;
+  onEnter: (tab?: AppTab) => void;
+}
+
+const DesktopScene: React.FC<DesktopSceneProps> = ({ onEnter }) => {
+  const collageRef = useRef<HTMLDivElement>(null);
+  const sheetControls = useAnimationControls();
+  const [frontId, setFrontId] = useState('w2');
+  const [declines, setDeclines] = useState(0);
+  const [menuIdx, setMenuIdx] = useState(0);
+  const [menuAuto, setMenuAuto] = useState(true);
+  const typed = useTypewriter(SEARCH_PHRASES, true);
+  const reduced = useReducedMotion();
+
+  // gentle parallax for the ghost script
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const sx = useSpring(mx, { stiffness: 90, damping: 18 });
+  const sy = useSpring(my, { stiffness: 90, damping: 18 });
+  const ghostX = useTransform(sx, [-1, 1], [-18, 18]);
+  const ghostY = useTransform(sy, [-1, 1], [-10, 10]);
+
+  useEffect(() => {
+    if (!menuAuto) return;
+    const t = window.setInterval(() => setMenuIdx((i) => (i + 1) % MENU_ITEMS.length), 1100);
+    return () => window.clearInterval(t);
+  }, [menuAuto]);
+
+  const decline = () => {
+    if (declines >= 3) {
+      onEnter('home');
+      return;
+    }
+    setDeclines((d) => d + 1);
+    void sheetControls.start({
+      x: [0, -12, 12, -9, 9, -4, 0],
+      transition: { duration: 0.5, ease: 'easeInOut' },
+    });
+    try {
+      navigator.vibrate?.(20);
+    } catch {
+      /* ignore */
+    }
+  };
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0, y: -16, scale: 1.02, filter: 'blur(14px)' }}
-      transition={{ duration: 0.55, ease: LUXURY_EASE }}
-      className={`fixed inset-0 z-50 overflow-y-auto overflow-x-hidden will-change-[transform,opacity,filter] ${
-        theme === 'dark' ? 'dot-journal-dark text-[#FAF8F5]' : 'dot-journal-light text-zinc-950'
-      }`}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.4 }}
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        mx.set(((e.clientX - r.left) / r.width) * 2 - 1);
+        my.set(((e.clientY - r.top) / r.height) * 2 - 1);
+      }}
+      className="absolute inset-0 overflow-hidden"
     >
-      <div className="min-h-[100dvh] max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-10 flex flex-col justify-between gap-6">
-        {/* Top Row: Brand + macOS Spotlight Search + Blue Folder */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <BrandLogo size="lg" animated />
-            <BlurText
-              as="p"
-              delay={0.18}
-              duration={0.75}
-              blur={12}
-              className="mt-1 font-sloop text-2xl sm:text-3xl leading-none"
+      <div className="relative mx-auto flex h-full w-full max-w-[460px] flex-col overflow-hidden">
+        {/* Pink bubblegum band with tiny rotated words */}
+        <motion.div
+          initial={{ x: '100%' }}
+          animate={{ x: 0 }}
+          transition={{ duration: 0.9, ease: LUXURY_EASE, delay: 0.1 }}
+          className="absolute inset-y-0 right-0 w-[24%] bg-[#F4B3C7]"
+        >
+          {[
+            { top: '14%', left: '58%', d: 0 },
+            { top: '30%', left: '28%', d: 0.6 },
+            { top: '47%', left: '50%', d: 1.1 },
+            { top: '49%', left: '56%', d: 1.4 },
+            { top: '51%', left: '52%', d: 1.7 },
+            { top: '70%', left: '26%', d: 0.3 },
+          ].map((w, i) => (
+            <motion.span
+              key={i}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 0.85, y: reduced ? 0 : [0, -4, 0] }}
+              transition={{
+                opacity: { delay: 0.9 + i * 0.12, duration: 0.6 },
+                y: { delay: 1 + w.d, duration: 4.5, repeat: Infinity, ease: 'easeInOut' },
+              }}
+              style={{ top: w.top, left: w.left, writingMode: 'vertical-rl' }}
+              className="absolute text-[11px] font-medium tracking-wide text-zinc-900/80"
             >
-              <span className="text-zinc-600 dark:text-[#F4CEDB]">o teu arquivo visual</span>
-            </BlurText>
-          </div>
+              wardroby
+            </motion.span>
+          ))}
+        </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, x: 18, scale: 0.96, filter: 'blur(8px)' }}
+        {/* Top row: Spotlight + folders */}
+        <div className="relative z-50 flex items-start justify-between gap-3 px-4 pt-[max(1rem,env(safe-area-inset-top))]">
+          <motion.button
+            type="button"
+            onClick={() => onEnter('home')}
+            initial={{ opacity: 0, x: -20, scale: 0.94, filter: 'blur(8px)' }}
             animate={{ opacity: 1, x: 0, scale: 1, filter: 'blur(0px)' }}
-            transition={{ duration: 0.65, ease: LUXURY_EASE, delay: 0.2 }}
-            className="flex items-center gap-3"
+            transition={{ duration: 0.7, ease: LUXURY_EASE, delay: 0.3 }}
+            whileTap={{ scale: 0.96 }}
+            className="flex h-11 min-w-0 max-w-[62%] flex-1 cursor-pointer items-center gap-2 rounded-xl border-2 border-[#3B82F6] bg-white/95 px-3 shadow-[0_6px_16px_rgba(0,0,0,0.12)] dark:bg-[#18181B]/95"
           >
-            {/* Blue Finder Folder Accent */}
-            <motion.button
-              type="button"
-              whileHover={{ y: -3, scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              transition={LUXURY_SPRING}
-              onClick={() => onEnter('inspirations')}
-              className="hidden sm:flex flex-col items-center gap-1 cursor-pointer"
-            >
-              <div className="w-12 h-10 rounded-lg bg-[#5AC8FA] shadow-md flex items-center justify-center border-t border-white/40">
-                <Folder className="w-5 h-5 text-white" />
-              </div>
-              <span className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
-                post ideas
-              </span>
-            </motion.button>
+            <Search className="h-4 w-4 shrink-0 text-zinc-500" />
+            <span className="truncate text-sm font-medium text-zinc-800 dark:text-[#FAF8F5]">
+              {typed}
+              <span className="ml-0.5 inline-block h-4 w-0.5 translate-y-[3px] animate-pulse bg-[#3B82F6]" />
+            </span>
+          </motion.button>
 
-            {/* macOS Blue-ring Search Pill */}
-            <button
-              type="button"
-              onClick={() => onEnter('home')}
-              className="flex items-center gap-2 rounded-xl bg-white/95 dark:bg-[#18181B]/95 border-2 border-[#3B82F6] px-3.5 py-2 shadow-sm text-sm text-zinc-800 dark:text-[#FAF8F5] cursor-pointer"
-            >
-              <Search className="w-4 h-4 text-zinc-500" />
-              <span className="font-medium">wardroby</span>
-              <span className="w-0.5 h-4 bg-[#3B82F6] animate-pulse" />
-            </button>
-          </motion.div>
+          <div className="flex items-start gap-3 pr-1">
+            <FolderIcon label="post ideas" delay={0.5} onClick={() => onEnter('inspirations')} />
+            <FolderIcon label="fit cute" delay={0.62} onClick={() => onEnter('calendar')} />
+          </div>
         </div>
 
-        {/* Center: Collage of 3 macOS Preview Windows + AirDrop Card */}
-        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-center my-auto py-1 sm:py-2">
-          {/* Overlapping Preview Photo Windows */}
-          <div className="lg:col-span-7 relative h-[300px] sm:h-[450px] flex items-center justify-center">
-            {COLLAGE_PHOTOS.map((photo, idx) => {
-              const isFront = frontId === photo.id;
-              return (
+        {/* Wordmark — handwritten wipe, ink-blot edges */}
+        <div className="relative z-50 px-4 pt-3">
+          <motion.div
+            initial={{ clipPath: 'inset(-10% 100% -20% -5%)' }}
+            animate={{ clipPath: 'inset(-10% -5% -20% -5%)' }}
+            transition={{ duration: 1.5, ease: [0.45, 0, 0.2, 1], delay: 0.55 }}
+            className="inline-block pb-1 pl-1 pr-6"
+          >
+            <span className="ink-rough font-script block text-[4.9rem] leading-[0.95] text-zinc-950 dark:text-[#FAF8F5]">
+              wardroby
+              <span className="text-[#D9789B] dark:text-[#F4CEDB]">.</span>
+            </span>
+          </motion.div>
+          <motion.p
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 1.5 }}
+            className="eyebrow -mt-1 pl-1 text-[9px] text-zinc-600 dark:text-zinc-400"
+          >
+            Inkblot diary &amp; wardrobe
+          </motion.p>
+        </div>
+
+        {/* Collage */}
+        <div ref={collageRef} className="relative z-30 mx-3 mt-2 min-h-[230px] flex-1">
+          {WINDOWS.map((w, idx) => {
+            const isFront = frontId === w.id;
+            return (
+              <motion.div
+                key={w.id}
+                drag
+                dragConstraints={collageRef}
+                dragElastic={0.14}
+                dragMomentum={false}
+                onDragStart={() => setFrontId(w.id)}
+                onTap={() => setFrontId(w.id)}
+                initial={{ opacity: 0, x: w.fromX, y: -150, rotate: w.rotate * 3, scale: 0.82, filter: 'blur(10px)' }}
+                animate={{
+                  opacity: 1,
+                  x: 0,
+                  y: 0,
+                  rotate: isFront ? 0 : w.rotate,
+                  scale: isFront ? 1.03 : 1,
+                  filter: 'blur(0px)',
+                }}
+                whileDrag={{ scale: 1.07, rotate: 0, cursor: 'grabbing' }}
+                transition={{ ...LUXURY_SPRING, stiffness: 150, damping: 17, delay: w.delay + 0.7 }}
+                style={{ ...w.style, width: 'min(46%, 23dvh)', zIndex: isFront ? 40 : 10 + idx }}
+                className="absolute cursor-grab touch-none"
+              >
                 <motion.div
-                  key={photo.id}
-                  initial={photo.initial}
-                  animate={{
-                    opacity: 1,
-                    y: isFront ? -6 : 0,
-                    x: 0,
-                    rotate: isFront ? 0 : photo.restRotate,
-                    scale: isFront ? 1.025 : 1,
-                    filter: 'blur(0px)',
-                    zIndex: isFront ? 30 : 10 + idx,
-                  }}
-                  whileHover={{ y: -8, scale: 1.035, rotate: 0 }}
-                  transition={{
-                    duration: 0.78,
-                    ease: LUXURY_EASE,
-                    delay: photo.delay,
-                  }}
-                  onMouseEnter={() => setFrontId(photo.id)}
-                  onClick={() => setFrontId(photo.id)}
-                  className={`absolute ${photo.posClass} rounded-lg overflow-hidden bg-white dark:bg-[#18181B] border border-black/15 dark:border-white/15 shadow-2xl flex flex-col cursor-pointer will-change-[transform,opacity,filter]`}
+                  animate={reduced ? undefined : { y: [0, -5, 0] }}
+                  transition={{ duration: w.floatS, repeat: Infinity, ease: 'easeInOut', delay: idx * 0.4 }}
+                  className="overflow-hidden rounded-lg border border-black/20 bg-white shadow-[0_18px_34px_rgba(40,20,10,0.32)] dark:border-white/15 dark:bg-[#18181B]"
                 >
-                  {/* Minimal macOS Preview Top Bar */}
-                  <div className="h-6 px-2.5 flex items-center justify-between bg-zinc-100 dark:bg-[#232328] border-b border-black/10 dark:border-white/10 shrink-0">
-                    <div className="flex items-center gap-1">
-                      <span className="w-2 h-2 rounded-full bg-zinc-300 dark:bg-zinc-600" />
-                      <span className="w-2 h-2 rounded-full bg-zinc-300 dark:bg-zinc-600" />
-                      <span className="w-2 h-2 rounded-full bg-zinc-300 dark:bg-zinc-600" />
-                    </div>
-                    <span className="text-[10px] font-medium text-zinc-500 dark:text-zinc-400">
-                      {photo.title}
+                  <div className="flex h-5 items-center justify-between border-b border-black/10 bg-zinc-100 px-2 dark:border-white/10 dark:bg-[#232328]">
+                    <span className="flex gap-[3px]">
+                      <i className="h-[6px] w-[6px] rounded-full bg-[#FF5F57]" />
+                      <i className="h-[6px] w-[6px] rounded-full bg-[#FEBC2E]" />
+                      <i className="h-[6px] w-[6px] rounded-full bg-[#28C840]" />
                     </span>
-                    <span className="text-[9px] text-zinc-400 hidden sm:inline">Preview</span>
+                    <span className="text-[9px] font-medium text-zinc-500 dark:text-zinc-400">{w.title}</span>
+                    <span className="w-6" />
                   </div>
-                  <div className="flex-1 min-h-0 overflow-hidden bg-zinc-200 dark:bg-zinc-900">
+                  <div className="aspect-[4/5] w-full overflow-hidden bg-zinc-200">
                     <img
-                      src={photo.src}
-                      alt={photo.alt}
-                      className="w-full h-full object-cover"
+                      src={w.src}
+                      alt=""
+                      draggable={false}
+                      className="vintage-photo h-full w-full select-none object-cover"
                       referrerPolicy="no-referrer"
                     />
                   </div>
                 </motion.div>
+              </motion.div>
+            );
+          })}
+
+          {/* Context menu — each row is a real shortcut */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ ...LUXURY_SPRING, delay: 2.1 }}
+            style={{ transformOrigin: 'top left' }}
+            className="absolute left-[1%] top-[46%] z-[45] w-[43%] max-w-[190px] rounded-xl border border-black/10 bg-white/85 p-1 shadow-[0_14px_30px_rgba(0,0,0,0.25)] backdrop-blur-xl dark:border-white/15 dark:bg-[#222226]/90"
+          >
+            {MENU_ITEMS.map((item, i) => {
+              const active = i === menuIdx;
+              return (
+                <motion.button
+                  key={item.label}
+                  type="button"
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 2.25 + i * 0.07, duration: 0.35 }}
+                  onPointerEnter={() => {
+                    setMenuAuto(false);
+                    setMenuIdx(i);
+                  }}
+                  onClick={() => onEnter(item.tab)}
+                  className={`flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-[5px] text-left text-[11px] leading-none transition-colors ${
+                    item.bold ? 'font-bold' : 'font-medium'
+                  } ${active ? 'bg-[#0A84FF] text-white' : 'text-zinc-800 dark:text-zinc-100'}`}
+                >
+                  <span>{item.label}</span>
+                  {item.tab !== 'home' && <span className="opacity-60">›</span>}
+                </motion.button>
               );
             })}
-          </div>
+          </motion.div>
+        </div>
 
-          {/* Right: AirDrop-Style Entry Card */}
-          <motion.div
-            initial={{ opacity: 0, x: 24, y: 12, scale: 0.96, filter: 'blur(10px)' }}
-            animate={{ opacity: 1, x: 0, y: 0, scale: 1, filter: 'blur(0px)' }}
-            transition={{ duration: 0.78, ease: LUXURY_EASE, delay: 0.38 }}
-            className="lg:col-span-5 will-change-[transform,opacity,filter]"
+        {/* Ghost glass script across the collage (ref: bubblegum poster) */}
+        <motion.div
+          aria-hidden="true"
+          initial={{ opacity: 0, scale: 1.12 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1.6, ease: LUXURY_EASE, delay: 1.4 }}
+          style={{ x: ghostX, y: ghostY }}
+          className="pointer-events-none absolute -left-[8%] bottom-[28%] z-[55] -rotate-[8deg]"
+        >
+          <span
+            className="font-script block whitespace-nowrap text-[9rem] leading-none"
+            style={{
+              color: 'rgba(255,255,255,0.14)',
+              WebkitTextStroke: '1.4px rgba(236,140,172,0.9)',
+              textShadow: '0 0 14px rgba(255,255,255,0.35), 0 2px 18px rgba(217,120,155,0.35)',
+            }}
           >
-            <div className="rounded-2xl overflow-hidden bg-white/95 dark:bg-[#19191D]/95 backdrop-blur-xl border border-black/12 dark:border-white/12 shadow-2xl">
-              <div className="px-5 pt-5 pb-3 text-center">
-                <BlurText delay={0.46} duration={0.65} blur={8} as="p" className="text-sm font-bold text-zinc-950 dark:text-[#FAF8F5]">
-                  AirDrop · wardroby<span className="text-[#D9789B] dark:text-[#F4CEDB]">.</span>
-                </BlurText>
-                <BlurText delay={0.54} duration={0.7} blur={8} as="p" className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                  Diário de outfits, armário sem fundo e inspirações.
-                </BlurText>
+            wardroby
+          </span>
+        </motion.div>
+
+        {/* Little hint */}
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 0.8 }}
+          transition={{ delay: 2.6, duration: 0.8 }}
+          className="eyebrow relative z-50 px-5 py-1.5 text-left text-[8px] text-zinc-600 dark:text-zinc-300"
+        >
+          arrasta as janelas · toca no menu
+        </motion.p>
+
+        {/* AirDrop-style sheet */}
+        <div className="relative z-[60] px-3 pb-[max(0.9rem,env(safe-area-inset-bottom))]">
+          <motion.div
+            initial={{ y: '120%', opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ ...LUXURY_SPRING, stiffness: 120, damping: 20, delay: 1.5 }}
+          >
+            <motion.div
+              animate={sheetControls}
+              className="overflow-hidden rounded-[24px] border border-black/10 bg-white/88 shadow-[0_20px_50px_rgba(40,20,10,0.35)] backdrop-blur-2xl dark:border-white/12 dark:bg-[#19191D]/92"
+            >
+              <div className="flex items-center gap-3 px-4 pb-3 pt-4">
+                <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-[16px] bg-gradient-to-br from-[#F8CBD9] to-[#E58BAA] shadow-inner">
+                  <span className="ink-bleed font-script text-[2.1rem] leading-none text-zinc-950">w</span>
+                  <motion.span
+                    animate={reduced ? undefined : { scale: [1, 1.5], opacity: [0.5, 0] }}
+                    transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }}
+                    className="absolute inset-0 rounded-[16px] border-2 border-[#F4CEDB]"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[15px] font-bold leading-tight text-zinc-950 dark:text-[#FAF8F5]">wardroby</p>
+                  <AnimatePresence mode="wait">
+                    <motion.p
+                      key={Math.min(declines, SHEET_LINES.length - 1)}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.22 }}
+                      className="mt-0.5 text-[13px] leading-tight text-zinc-600 dark:text-zinc-400"
+                    >
+                      {SHEET_LINES[Math.min(declines, SHEET_LINES.length - 1)]}
+                    </motion.p>
+                  </AnimatePresence>
+                </div>
               </div>
 
-              <div className="px-4 pb-4">
-                <div className="relative h-44 rounded-xl overflow-hidden bg-[#F4CEDB] flex items-center justify-center p-4">
-                  <div className="text-center text-zinc-950">
-                    <BlurText
-                      delay={0.58}
-                      duration={0.85}
-                      blur={14}
-                      as="span"
-                      className="font-sloop text-5xl block leading-none"
-                    >
-                      Bem-vinda
-                    </BlurText>
-                    <BlurText
-                      delay={0.66}
-                      duration={0.72}
-                      blur={8}
-                      as="p"
-                      className="mt-2 text-xs font-semibold tracking-wide uppercase text-zinc-800"
-                    >
-                      Outfits · Armário · Feed
-                    </BlurText>
-                  </div>
+              <div className="mx-4 mb-3 overflow-hidden rounded-xl bg-[#F4CEDB]">
+                <div className="flex items-center justify-between px-4 py-2.5">
+                  <span className="ink-bleed font-script text-[2rem] leading-none text-zinc-950">Bem-vinda</span>
+                  <span className="eyebrow text-right text-[8px] leading-snug text-zinc-800">
+                    outfits
+                    <br />
+                    armário · feed
+                  </span>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 border-t border-black/10 dark:border-white/10">
-                <button
+                <motion.button
                   type="button"
-                  onClick={() => onEnter('calendar')}
-                  className="min-h-[50px] text-sm font-medium text-[#3B82F6] hover:bg-black/5 dark:hover:bg-white/5 transition-colors border-r border-black/10 dark:border-white/10 cursor-pointer"
+                  whileTap={{ scale: 0.97, backgroundColor: 'rgba(0,0,0,0.06)' }}
+                  onClick={decline}
+                  className="min-h-[52px] cursor-pointer border-r border-black/10 text-[15px] font-medium text-[#0A84FF] dark:border-white/10"
                 >
-                  Calendário
-                </button>
-                <button
+                  {declines >= 3 ? 'ok, aceito' : 'Recusar'}
+                </motion.button>
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.97, backgroundColor: 'rgba(0,0,0,0.06)' }}
                   onClick={() => onEnter('home')}
-                  className="min-h-[50px] flex items-center justify-center gap-1.5 text-sm font-bold text-zinc-950 dark:text-[#F4CEDB] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+                  className="min-h-[52px] cursor-pointer text-[15px] font-bold text-[#0A84FF]"
                 >
-                  <span>Entrar</span>
-                  <ArrowUpRight className="w-4 h-4" />
-                </button>
+                  Aceitar
+                </motion.button>
               </div>
-            </div>
+            </motion.div>
           </motion.div>
         </div>
 
-        {/* Bottom Minimal Footer */}
-        <motion.div
-          initial={{ opacity: 0, filter: 'blur(6px)' }}
-          animate={{ opacity: 1, filter: 'blur(0px)' }}
-          transition={{ duration: 0.7, ease: LUXURY_EASE, delay: 0.6 }}
-          className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400 border-t border-black/10 dark:border-white/10 pt-3"
-        >
-          <span>Toca numa janela ou entra no teu espaço</span>
-          <button
-            type="button"
-            onClick={() => onEnter('home')}
-            className="font-semibold text-zinc-950 dark:text-[#FAF8F5] hover:underline cursor-pointer"
-          >
-            Abrir início →
-          </button>
-        </motion.div>
+        <MacCursor />
       </div>
+    </motion.div>
+  );
+};
+
+/* ───────────────────────── orchestrator ───────────────────────── */
+
+export const IntroSplash: React.FC<IntroSplashProps> = ({ theme, onEnter }) => {
+  const [scene, setScene] = useState<'booth' | 'desktop'>('booth');
+  const entered = useRef(false);
+
+  const handleEnter = (tab?: AppTab) => {
+    if (entered.current) return;
+    entered.current = true;
+    onEnter(tab);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: 0 } }}
+      transition={{ duration: 0.5, ease: LUXURY_EASE }}
+      className={`fixed inset-0 z-50 overflow-hidden ${
+        theme === 'dark' ? 'dot-journal-dark text-[#FAF8F5]' : 'dot-journal-light text-zinc-950'
+      }`}
+    >
+      <AnimatePresence mode="wait">
+        {scene === 'booth' ? (
+          <IntroBooth key="booth" onDone={() => setScene('desktop')} />
+        ) : (
+          <DesktopScene key="desktop" theme={theme} onEnter={handleEnter} />
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 };
