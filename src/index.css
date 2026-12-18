@@ -1,0 +1,137 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Plus Jakarta Sans", system-ui, sans-serif;
+    --font-sloop: "Sloop Script", "Sloop", "Pinyon Script", cursive;
+
+    --tilda-paper: #F6F5F3;
+    --tilda-pink: #F4CEDB;
+    --tilda-silver: #E3E2E0;
+    --tilda-ink: #111113;
+  }
+
+  html {
+    font-family: var(--font-apple);
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: var(--font-apple);
+    transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+.font-sloop {
+  font-family: var(--font-sloop);
+}
+
+.font-apple {
+  font-family: var(--font-apple);
+}
+
+/* Bullet journal dotted paper canvas */
+.dot-journal-light {
+  background-color: #F6F5F3;
+  background-image: radial-gradient(rgba(17, 17, 19, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.dot-journal-dark {
+  background-color: #0B0B0D;
+  background-image: radial-gradient(rgba(244, 206, 219, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Brushed metallic silver surface inspired by Tilda / ISIMO tray aesthetic */
+.tilda-silver-card {
+  background: linear-gradient(135deg, #F3F2F0 0%, #DFDEDC 52%, #EAE9E7 100%);
+}
+.dark .tilda-silver-card {
+  background: linear-gradient(135deg, #1E1E22 0%, #141417 55%, #232328 100%);
+}
+
+/* Brushed vertical steel surface inspired by photo dispenser & magnetic pinboard */
+.tilda-metal-board {
+  background-color: #DCDCD8;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.08) 0px,
+      rgba(255, 255, 255, 0.08) 1px,
+      rgba(0, 0, 0, 0.025) 1px,
+      rgba(0, 0, 0, 0.025) 3px
+    ),
+    linear-gradient(180deg, #E8E7E4 0%, #D1D0CC 55%, #DCDCD8 100%);
+}
+.dark .tilda-metal-board {
+  background-color: #17171B;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      rgba(0, 0, 0, 0.12) 1px,
+      rgba(0, 0, 0, 0.12) 3px
+    ),
+    linear-gradient(180deg, #1D1D22 0%, #121215 60%, #19191D 100%);
+}
+
+/* Clear acrylic specimen sleeve sheen (ISIMO badge inspired) */
+.acrylic-sleeve {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(244, 243, 241, 0.42) 48%,
+    rgba(255, 255, 255, 0.65) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.06),
+    0 6px 20px rgba(0, 0, 0, 0.05);
+}
+.dark .acrylic-sleeve {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.03) 50%,
+    rgba(255, 255, 255, 0.07) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 8px 24px rgba(0, 0, 0, 0.32);
+}
+
+/* Transparency cutout preview checkerboard */
+.cutout-checker {
+  background-color: rgba(128, 128, 128, 0.08);
+  background-image:
+    linear-gradient(45deg, rgba(128, 128, 128, 0.14) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(128, 128, 128, 0.14) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(128, 128, 128, 0.14) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(128, 128, 128, 0.14) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: max(0.35rem, env(safe-area-inset-top));
+}
+
+/* Clean custom scrollbar */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

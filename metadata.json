@@ -1,0 +1,6 @@
+{
+  "name": "wardroby — Diário de Outfits & Armário",
+  "description": "Diário visual de outfits, armário digital com remoção automática de fundo, combinador de looks e feed de inspirações.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

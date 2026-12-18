@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#111113"/>
+  <text
+    x="256"
+    y="318"
+    text-anchor="middle"
+    fill="#F4CEDB"
+    font-family="Sloop Script, Pinyon Script, cursive"
+    font-style="italic"
+    font-size="272"
+  >W</text>
+</svg>
